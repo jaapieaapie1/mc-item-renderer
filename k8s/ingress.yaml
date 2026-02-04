@@ -1,0 +1,28 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mc-item-renderer
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/proxy-body-size: "0"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "60"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "60"
+  labels:
+    app: mc-item-renderer
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - item.jaapelst.nl
+      secretName: mc-item-renderer-tls
+  rules:
+    - host: item.jaapelst.nl
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mc-item-renderer
+                port:
+                  number: 80
